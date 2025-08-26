@@ -124,16 +124,19 @@ void DockDriver::updateVelocity(double& yaw_update, double& linear_update, const
     state_str_ = ROBOT_STATE_STR[(unsigned int)new_state];
 }
 
-void DockDriver::update_ir(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir)
+void DockDriver::update_ir(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
+                            const robot_interfaces::msg::Battery::ConstSharedPtr battery)
 {
     // ecl::LegacyPose2D<double> pose_update;
     double yaw_update, linear_update;
     computePoseUpdate(yaw_update, linear_update, odom);
-    updateVelocity_ir(yaw_update, linear_update, ir);
+    updateVelocity_ir(yaw_update, linear_update, ir, battery);
     RCLCPP_INFO(this->get_logger(), "cmd update, vx_=%.6f. wz_=%.6f. state_=%s", vx_, wz_, state_str_.c_str());
     publishCmd(vx_,wz_);
 }
-void DockDriver::updateVelocity_ir(double& yaw_update, double& linear_update, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir){
+void DockDriver::updateVelocity_ir(double& yaw_update, double& linear_update, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
+                                    const robot_interfaces::msg::Battery::ConstSharedPtr battery)
+{
     RobotState::State current_state, new_state;
     double new_vx = 0.0;
     double new_wz = 0.0;

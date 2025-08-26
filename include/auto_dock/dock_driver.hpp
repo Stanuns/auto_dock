@@ -25,6 +25,7 @@
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include "robot_interfaces/msg/wall_pose_stamped.hpp"
 #include "robot_interfaces/msg/dock_infra_red.hpp"
+#include "robot_interfaces/msg/battery.hpp"
 
 
 #ifndef SRC_DOCK_DRIVE_HPP
@@ -53,7 +54,8 @@ public:
     std::string getStateStr() const { return state_str_; }
     void update(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockPoseStamped::ConstSharedPtr relative_dock_pose,
                 const robot_interfaces::msg::WallPoseStamped::ConstSharedPtr relative_wall_pose);
-    void update_ir(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir);
+    void update_ir(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
+                const robot_interfaces::msg::Battery::ConstSharedPtr battery);
     void publishCmd(const double &vx, const double &wz);
 
 
@@ -96,14 +98,16 @@ protected:
     void docked_in(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockPoseStamped::ConstSharedPtr relative_dock_pose);
 
     //InfraRed对接
-    void updateVelocity_ir(double& yaw_update, double& linear_update, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir);
+    void updateVelocity_ir(double& yaw_update, double& linear_update, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
+                            const robot_interfaces::msg::Battery::ConstSharedPtr battery);
     void scan_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, double& yaw_update);
     void find_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir);
     void get_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, double& linear_update);
     void get_ir_return(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, double& linear_update);
     void scan_to_align_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, double& yaw_update);
     void aligned_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, double& yaw_update);
-    void docking_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir);
+    void docking_ir(RobotState::State& state, double& vx, double& wz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
+                    const robot_interfaces::msg::Battery::ConstSharedPtr battery);
     void docking_ir_left(RobotState::State& state, double& vx, double& wz, double& yaw_update);
     void docking_ir_right(RobotState::State& state, double& vx, double& wz, double& yaw_update);
     void docking_ir_forward(RobotState::State& state, double& vx, double& wz, double& linear_update);

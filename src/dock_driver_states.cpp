@@ -661,7 +661,8 @@
     
     //infra red dock
     void DockDriver::scan_ir(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, 
-        double& yaw_update){
+        double& yaw_update)
+    {
         RobotState::State next_state;
         double next_vx;
         double next_wz;
@@ -738,7 +739,7 @@
         }
         else if(dock_detector_ < 0) // robot is located in left side of dock
         {
-            if(left == DockStationIRState::LEFT || right == DockStationIRState::CENTER) // || midback == DockStationIRState::LEFT
+            if(left == DockStationIRState::LEFT || left == DockStationIRState::CENTER) // || midback == DockStationIRState::LEFT
             {
                 next_state = RobotState::GET_IR;
                 next_vx = 0.0;
@@ -772,7 +773,8 @@
         nwz = next_wz;
     }
     void DockDriver::get_ir(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
-        double& linear_update){
+        double& linear_update)
+    {
 
         RobotState::State next_state;
         double next_vx;
@@ -866,7 +868,8 @@
         nwz = next_wz;
     }
     void DockDriver::get_ir_return(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
-        double& linear_update){
+        double& linear_update)
+    {
         RobotState::State next_state;
         double next_vx;
         double next_wz;
@@ -914,7 +917,8 @@
         nwz = next_wz;
     }
     void DockDriver::scan_to_align_ir(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, 
-        double& yaw_update){
+        double& yaw_update)
+    {
         RobotState::State next_state;
         double next_vx;
         double next_wz;
@@ -957,7 +961,8 @@
         nwz = next_wz;
     }
     void DockDriver::aligned_ir(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir, 
-        double& yaw_update){
+        double& yaw_update)
+    {
         RobotState::State next_state;
         double next_vx;
         double next_wz;
@@ -1004,7 +1009,9 @@
         nvx = next_vx;
         nwz = next_wz;   
     }
-    void DockDriver::docking_ir(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir){
+    void DockDriver::docking_ir(RobotState::State& nstate, double& nvx, double& nwz, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr ir,
+        const robot_interfaces::msg::Battery::ConstSharedPtr battery)
+    {
         RobotState::State next_state;
         double next_vx;
         double next_wz;
@@ -1013,14 +1020,15 @@
         unsigned char midback   = ir->rec_midback;
         unsigned char right = ir->rec_right;
 
-        RCLCPP_INFO(this->get_logger(), "--docking_ir --docking_count_: %d, to_docking_ir_: %d", docking_count_, to_docking_ir_);
-        if(docking_count_ > 400) 
+        // RCLCPP_INFO(this->get_logger(), "--docking_ir --docking_count_: %d, to_docking_ir_: %d", docking_count_, to_docking_ir_);
+        RCLCPP_INFO(this->get_logger(), "--docking_ir --to_docking_ir_: %d", to_docking_ir_);
+        if(battery->state == 1) //电池状态:充电中
         {
             next_state = RobotState::DOCKED_IN_IR;
             next_vx = 0.0;
             next_wz = 0.0;
 
-            docking_count_ = 0;
+            // docking_count_ = 0;
             to_docking_ir_ = 0;
         }
         else if(midback == DockStationIRState::CENTER){
@@ -1028,7 +1036,7 @@
                 next_state = RobotState::DOCKING_IR;
                 next_vx = -0.1;
                 next_wz = 0.0;
-                docking_count_++;
+                // docking_count_++;
             }else{
                 next_state = RobotState::DOCKING_IR;
                 next_vx = 0.0;
@@ -1042,7 +1050,7 @@
                 next_vx = 0.0;
                 next_wz = 0.0;
                 // docking_count_++;
-                docking_count_ = 0;
+                // docking_count_ = 0;
                 to_docking_ir_ = 0;
                 rotated_ = 0;
             }else{
@@ -1058,7 +1066,7 @@
                 next_vx = 0.0;
                 next_wz = 0.0;
                 // docking_count_++;
-                docking_count_ = 0;
+                // docking_count_ = 0;
                 to_docking_ir_ = 0;
                 rotated_ = 0;
             }else{
@@ -1073,7 +1081,7 @@
                 next_state = RobotState::DOCKING_IR;
                 next_vx = -0.05;
                 next_wz = 0.0;
-                docking_count_++;
+                // docking_count_++;
             }else{
                 next_state = RobotState::DOCKING_IR;
                 next_vx = 0.0;

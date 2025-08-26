@@ -40,9 +40,11 @@ public:
   // > SyncPolicy;
   // message_filters::Synchronizer<SyncPolicy> sync_;
   message_filters::Subscriber<robot_interfaces::msg::DockInfraRed> dock_ir_sub_;
+  message_filters::Subscriber<robot_interfaces::msg::Battery> battery_sub_;
   typedef message_filters::sync_policies::ApproximateTime<
       nav_msgs::msg::Odometry,
-      robot_interfaces::msg::DockInfraRed
+      robot_interfaces::msg::DockInfraRed,
+      robot_interfaces::msg::Battery
   > SyncPolicy;
   message_filters::Synchronizer<SyncPolicy> sync_;
 
@@ -53,7 +55,7 @@ public:
   explicit AutoDockActionServer()
   : Node("auto_dock_action_server"),
   // sync_(SyncPolicy(10), odom_sub_, relative_dock_pose_sub_, relative_wall_pose_sub_)
-  sync_(SyncPolicy(10), odom_sub_, dock_ir_sub_)
+  sync_(SyncPolicy(10), odom_sub_, dock_ir_sub_, battery_sub_)
   {
     using namespace std::placeholders;
 
@@ -70,6 +72,7 @@ public:
     // relative_dock_pose_sub_.subscribe(this, "/relative_dock_pose");
     // relative_wall_pose_sub_.subscribe(this, "/relative_wall_pose");
     dock_ir_sub_.subscribe(this, "/dock_ir");
+    battery_sub_.subscribe(this, "/battery");
     // sync_.registerCallback(&AutoDockActionServer::syncCallback, this);
 
     RCLCPP_INFO(this->get_logger(), "AutoDockActionServer initialize done......");
@@ -81,7 +84,8 @@ public:
 
   // void syncCallback(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockPoseStamped::ConstSharedPtr relative_dock_pose,
   //                     const robot_interfaces::msg::WallPoseStamped::ConstSharedPtr relative_wall_pose)
-  void syncCallback(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr dock_ir)
+  void syncCallback(nav_msgs::msg::Odometry::SharedPtr odom, const robot_interfaces::msg::DockInfraRed::ConstSharedPtr dock_ir,
+                    const robot_interfaces::msg::Battery::ConstSharedPtr battery)
   {
     RCLCPP_INFO(this->get_logger(), "Executing goal");
     // RCLCPP_INFO(this->get_logger(), "syncCallback......");
@@ -100,7 +104,7 @@ public:
 
 
       // dock_drive_->update(odom, relative_dock_pose, relative_wall_pose);
-      dock_drive_->update_ir(odom, dock_ir);
+      dock_drive_->update_ir(odom, dock_ir, battery);
 
       if (dock_drive_->getState() == RobotState::DOCKED_IN_IR) {
           sleep(1);
