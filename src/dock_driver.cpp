@@ -166,7 +166,7 @@ void DockDriver::updateVelocity_ir(double& yaw_update, double& linear_update, co
             aligned_ir(new_state, new_vx, new_wz, ir, yaw_update);
             break;    
         case RobotState::DOCKING_IR:
-            docking_ir(new_state, new_vx, new_wz, ir);
+            docking_ir(new_state, new_vx, new_wz, ir, battery);
             break; 
         case RobotState::DOCKING_IR_LEFT:
             docking_ir_left(new_state, new_vx, new_wz, yaw_update);
