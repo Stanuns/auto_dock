@@ -38,13 +38,13 @@ ros2 launch auto_dock wall_detection.launch.py
 
 - src/dock_driver_states.cpp代码中主要看带‘_ir’的方法，**后续开发主要调节这些方法中的逻辑及参数**
 ```bashrc
-    void scan_ir();  #原地旋转底盘，扫描充电桩发出的红外信号, 收集当前机器人位置的红外接收信息，判断当前机器人在充电桩的左侧、右侧、或者正中间。
+    void scan_ir();  #原地旋转底盘一周(一般稍大于360°)，扫描充电桩发出的红外信号, 收集当前机器人位置的红外接收信息，判断当前机器人在充电桩的左侧、右侧、或者正中间。
     void find_ir();  #根据机器人在充电桩的方位找到相应的红外信号，将机器人尾部对准充电桩的中间方向
     void get_ir();   #机器人对着充电桩中间位置后退，直到相应的接收端接收到充电桩中间信号停止
     void get_ir_return(); #当机器人后退到一定距离仍然没有找到想要的信号，则机器人前进返回
     void scan_to_align_ir(); #此时机器人已经位于充电桩中间，原地旋转扫描红外信号，使得尾部正对着充电桩
     void aligned_ir(); #该状态暂时未做处理，进入该状态之后直接进入了DOCKING_IR状态
-    void docking_ir(); #机器人尾部对准充电桩后退
+    void docking_ir(); #机器人尾部对准充电桩后退，直到检测到电池信息是充电状态
     void docking_ir_left(); #微调
     void docking_ir_right(); #微调
     void docking_ir_forward(); #微调
